@@ -568,6 +568,7 @@ export function AdminClient({
                       disabled={deleting}
                       onClick={remove}
                       className="h-11 rounded-full px-5 font-semibold"
+                      data-voice="ha ochirish | ochirishni tasdiqlash"
                     >
                       {deleting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
                       Ha, o‘chirish
@@ -577,6 +578,7 @@ export function AdminClient({
                       variant="ghost"
                       className="h-11 rounded-full px-4 font-semibold"
                       onClick={() => setConfirmDelete(false)}
+                      data-voice="yoq | bekor qilish"
                     >
                       Yo‘q
                     </Button>
@@ -587,6 +589,8 @@ export function AdminClient({
                     variant="destructive"
                     className="h-11 rounded-full px-5 font-semibold"
                     onClick={() => setConfirmDelete(true)}
+                    data-voice="ochirish | epizodni ochirish"
+                    data-voice-confirm="self"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                     O‘chirish

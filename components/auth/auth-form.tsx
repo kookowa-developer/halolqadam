@@ -81,6 +81,7 @@ export function AuthForm({ initialMode = 'login' }: { initialMode?: Mode }) {
               type="button"
               role="tab"
               aria-selected={mode === tab.key}
+              data-voice={tab.key === 'login' ? 'kirish rejimi | kirish oynasi' : 'royxatdan otish rejimi | royxatdan otish oynasi'}
               onClick={() => {
                 setMode(tab.key)
                 setError(null)
@@ -164,6 +165,7 @@ export function AuthForm({ initialMode = 'login' }: { initialMode?: Mode }) {
                       type="button"
                       onClick={() => setRole(option.key)}
                       aria-pressed={role === option.key}
+                      data-voice={option.key === 'PARENT' ? 'ota ona | ota-ona sifatida' : 'tarbiyachi | tarbiyachi sifatida'}
                       className={cn(
                         'flex items-center gap-2 rounded-2xl border-2 px-3 py-3 text-left text-sm font-semibold transition-all',
                         role === option.key
@@ -230,7 +232,12 @@ export function AuthForm({ initialMode = 'login' }: { initialMode?: Mode }) {
             </div>
           )}
 
-          <Button type="submit" disabled={loading} className="mt-1 h-12 rounded-full text-base font-semibold">
+          <Button
+            type="submit"
+            disabled={loading}
+            className="mt-1 h-12 rounded-full text-base font-semibold"
+            data-voice={mode === 'login' ? 'kirish | tizimga kirish' : 'royxatdan otish | hisob yaratish'}
+          >
             {loading ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : null}
             {mode === 'login' ? 'Kirish' : 'Hisob yaratish'}
             {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
@@ -246,6 +253,7 @@ export function AuthForm({ initialMode = 'login' }: { initialMode?: Mode }) {
               key={account.identifier}
               type="button"
               onClick={() => fillTest(account)}
+              data-voice={`sinov hisobi ${account.label}`}
               className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               {account.label}

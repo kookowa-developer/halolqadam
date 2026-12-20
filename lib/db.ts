@@ -3,7 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID, scryptSync, randomBytes } from 'node:crypto'
 
-export const DATA_DIR = path.join(process.cwd(), '.data')
+// Vercel funksiyalarida loyiha papkasi faqat o'qish uchun ochiq, yozish faqat /tmp ga mumkin
+export const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'halolqadam')
+  : path.join(process.cwd(), '.data')
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 const DB_PATH = path.join(DATA_DIR, 'halolqadam.db')
 

@@ -112,6 +112,8 @@ export function AppShell({
               className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:text-destructive"
               aria-label="Chiqish"
               title="Chiqish"
+              data-voice="chiqish | tizimdan chiqish"
+              data-voice-sensitive="true"
             >
               {loggingOut ? <Loader2 className="size-4 animate-spin" /> : <LogOut className="size-4" />}
             </button>

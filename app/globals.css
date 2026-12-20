@@ -171,3 +171,149 @@
 .animate-pop {
   animation: hq-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
+
+/* ── Voice assistant ─────────────────────────────────────────────────── */
+
+html {
+  font-size: calc(16px * var(--hq-font-scale, 1));
+}
+
+@keyframes hq-voice-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+.hq-voice-ping {
+  animation: hq-voice-ping 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.hq-voice-ping-delay {
+  animation-delay: 0.65s;
+}
+
+@keyframes hq-voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.hq-voice-bar {
+  animation: hq-voice-bar 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.hq-voice-bar:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.hq-voice-bar:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.hq-voice-bar:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+.hq-voice-bar:nth-child(5) {
+  animation-delay: 0.48s;
+}
+
+@keyframes hq-voice-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hq-voice-in {
+  animation: hq-voice-in 0.22s ease-out both;
+}
+
+/* ── Accessibility mode ──────────────────────────────────────────────── */
+
+html[data-a11y='on'] {
+  --border: oklch(0.6 0.05 285);
+  --input: oklch(0.6 0.05 285);
+  --muted-foreground: oklch(0.4 0.05 285);
+}
+
+html[data-a11y='on'] :where(a, button, [role='button'], [role='tab'], [role='switch'], input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+html[data-a11y='on'] .animate-float,
+html[data-a11y='on'] .animate-pop {
+  animation: none !important;
+}
+
+html[data-a11y='on'] .blob-1,
+html[data-a11y='on'] .blob-2 {
+  display: none;
+}
+
+html[data-a11y='on'] .hq-voice-ping,
+html[data-a11y-contrast='high'] .hq-voice-ping {
+  animation-duration: 2.4s;
+}
+
+html[data-a11y='on'] a:not([class*='rounded-full']):not([class*='bg-']) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-a11y='on'] a[aria-label='HalolQadam bosh sahifa'],
+html[data-a11y='on'] a[aria-label='HalolQadam bosh sahifa'] span {
+  text-decoration: none !important;
+}
+
+/* High contrast palette: near-black text, strong borders, deep primary. */
+html[data-a11y-contrast='high'] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.16 0.02 285);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.02 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.02 285);
+  --primary: oklch(0.42 0.24 285);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.93 0.02 290);
+  --secondary-foreground: oklch(0.18 0.06 285);
+  --muted: oklch(0.95 0.008 290);
+  --muted-foreground: oklch(0.3 0.03 285);
+  --accent: oklch(0.93 0.02 290);
+  --accent-foreground: oklch(0.18 0.06 285);
+  --destructive: oklch(0.48 0.22 25);
+  --border: oklch(0.32 0.03 285);
+  --input: oklch(0.32 0.03 285);
+  --ring: oklch(0.42 0.24 285);
+  --sun: oklch(0.85 0.17 85);
+  --sun-foreground: oklch(0.2 0.06 75);
+  --mint: oklch(0.76 0.16 160);
+  --mint-foreground: oklch(0.16 0.06 165);
+  --sky: oklch(0.78 0.13 230);
+  --sky-foreground: oklch(0.16 0.07 240);
+  --coral: oklch(0.7 0.18 30);
+  --coral-foreground: oklch(0.2 0.08 30);
+  --lilac: oklch(0.9 0.05 290);
+  --ink: oklch(0.14 0.02 285);
+  --chart-1: oklch(0.42 0.24 285);
+  --chart-2: oklch(0.62 0.16 70);
+  --chart-3: oklch(0.5 0.15 160);
+  --chart-4: oklch(0.48 0.13 240);
+  --chart-5: oklch(0.52 0.19 30);
+}

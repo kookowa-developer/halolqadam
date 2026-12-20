@@ -57,13 +57,16 @@ export function SiteHeader() {
           className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground md:hidden"
           aria-label={open ? 'Menyuni yopish' : 'Menyuni ochish'}
           aria-expanded={open}
+          aria-controls="hq-mobile-menu"
+          data-voice-menu-toggle
+          data-voice={open ? 'menyuni yopish' : 'menyuni ochish'}
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-border bg-background px-4 pb-5 pt-3 md:hidden">
+        <div id="hq-mobile-menu" className="border-t border-border bg-background px-4 pb-5 pt-3 md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobil navigatsiya">
             {NAV.map((item) => (
               <Link

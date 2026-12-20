@@ -20,6 +20,8 @@ import {
 import { FallbackScene } from '@/components/play/fallback-scene'
 import { KidAvatar } from '@/components/kid-avatar'
 import { Button } from '@/components/ui/button'
+import { useVoiceCommands } from '@/components/voice/use-voice-command'
+import { useVoice, type VoiceCommandDef } from '@/components/voice/voice-provider'
 import { TOPIC_LABELS, TOPIC_TONE, type ChildProfile, type Episode } from '@/lib/types'
 
 type Stage = 'pick' | 'intro' | 'play' | 'choice' | 'outcome' | 'result' | 'goodbye'
@@ -63,23 +65,13 @@ export function PlayClient({
   const videoRef = useRef<HTMLVideoElement>(null)
   const outcomeVideoRef = useRef<HTMLVideoElement>(null)
 
+  const { speak: voiceSpeak } = useVoice()
   const speak = useCallback(
     (text: string) => {
-      if (!soundOn || typeof window === 'undefined' || !('speechSynthesis' in window)) return
-      window.speechSynthesis.cancel()
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = 'uz-UZ'
-      utterance.rate = 0.92
-      utterance.pitch = 1.1
-      const voices = window.speechSynthesis.getVoices()
-      const voice =
-        voices.find((v) => v.lang.toLowerCase().startsWith('uz')) ??
-        voices.find((v) => v.lang.toLowerCase().startsWith('ru')) ??
-        voices.find((v) => v.lang.toLowerCase().startsWith('tr'))
-      if (voice) utterance.voice = voice
-      window.speechSynthesis.speak(utterance)
+      if (!soundOn) return
+      voiceSpeak(text, { queue: true })
     },
-    [soundOn],
+    [soundOn, voiceSpeak],
   )
 
   useEffect(() => {
@@ -108,9 +100,27 @@ export function PlayClient({
 
   useEffect(() => {
     if (stage === 'choice' && episode) {
-      speak(`Nima qilasan? A: ${episode.choice_a_label}. Yoki B: ${episode.choice_b_label}.`)
+      speak(`Nima qilasan? A: ${episode.choice_a_label}. Yoki B: ${episode.choice_b_label}. «A» yoki «B» deb javob bering.`)
     }
   }, [stage, episode, speak])
+
+  useEffect(() => {
+    if (stage === 'outcome' && episode && chosen) {
+      const label = chosen === 'A' ? episode.choice_a_label : episode.choice_b_label
+      speak(`Tanlovingiz: ${label}.`)
+    }
+  }, [stage, chosen, episode, speak])
+
+  useEffect(() => {
+    if (stage === 'result' && result && episode) {
+      const fair = episode.fair_option === 'A' ? episode.choice_a_label : episode.choice_b_label
+      speak(
+        result.isFair
+          ? `Ajoyib tanlov! Sen halol yo‘lni tanlading. ${result.starsEarned} yulduzcha olding. Yana o‘ynash uchun «Yana o‘ynash» deb ayting.`
+          : `Rahmat, o‘ylab ko‘rdik! To‘g‘ri yo‘l: ${fair}. ${result.starsEarned} yulduzcha olding. Yana o‘ynash uchun «Yana o‘ynash» deb ayting.`,
+      )
+    }
+  }, [stage, result, episode, speak])
 
   function startEpisode(next: Episode) {
     setEpisode(next)
@@ -165,6 +175,59 @@ export function PlayClient({
     setResult(null)
     setProgress(0)
   }
+
+  const voiceCommands: VoiceCommandDef[] = []
+  if (stage === 'pick') {
+    for (const item of episodes) {
+      voiceCommands.push({
+        id: `play-episode-${item.id}`,
+        label: item.title,
+        phrases: [item.title, `${TOPIC_LABELS[item.topic]} epizodi`],
+        handler: () => startEpisode(item),
+      })
+    }
+  } else if (stage === 'intro' && episode) {
+    voiceCommands.push({
+      id: 'play-start',
+      label: 'Boshlash',
+      phrases: ['boshlash', 'boshla', 'epizodni boshlash', 'oynash'],
+      handler: () => startEpisode(episode),
+    })
+  } else if (stage === 'choice' && episode) {
+    voiceCommands.push({
+      id: 'play-choice-a',
+      label: episode.choice_a_label,
+      phrases: ['a', 'a varianti', 'birinchi variant', 'chap', episode.choice_a_label],
+      handler: () => void choose('A'),
+    })
+    voiceCommands.push({
+      id: 'play-choice-b',
+      label: episode.choice_b_label,
+      phrases: ['b', 'b varianti', 'ikkinchi variant', 'ong', episode.choice_b_label],
+      handler: () => void choose('B'),
+    })
+  } else if (stage === 'outcome') {
+    voiceCommands.push({
+      id: 'play-outcome-continue',
+      label: 'Davom etish',
+      phrases: ['davom etish', 'davom', 'natijani korish'],
+      handler: () => setStage('result'),
+    })
+  } else if (stage === 'result') {
+    voiceCommands.push({
+      id: 'play-again',
+      label: 'Yana o‘ynash',
+      phrases: ['yana oynash', 'yana', 'qaytadan', 'boshidan'],
+      handler: resetToPicker,
+    })
+    voiceCommands.push({
+      id: 'play-mini-games',
+      label: 'Mini o‘yin',
+      phrases: ['mini oyin', 'mini oyinlar', 'oyinlarga ot'],
+      handler: () => router.push('/play/game'),
+    })
+  }
+  useVoiceCommands(voiceCommands)
 
   const outcomeUrl = chosen && episode ? (chosen === 'A' ? episode.choice_a_video_url : episode.choice_b_video_url) : null
   const fairLabel = episode ? (episode.fair_option === 'A' ? episode.choice_a_label : episode.choice_b_label) : ''
@@ -245,6 +308,8 @@ export function PlayClient({
                     key={item.id}
                     type="button"
                     onClick={() => startEpisode(item)}
+                    aria-label={`${item.title}. ${TOPIC_LABELS[item.topic]} mavzusi, ${item.age_min}–${item.age_max} yosh. Ochish uchun bosing.`}
+                    data-voice={`${item.title} | ${TOPIC_LABELS[item.topic]} epizodi`}
                     className="group overflow-hidden rounded-[2rem] border-2 border-transparent bg-card text-left shadow-[0_24px_60px_-40px_var(--color-ink)] transition-all hover:-translate-y-1 hover:border-primary/40 focus-visible:border-primary"
                   >
                     <div className="relative aspect-[16/10] overflow-hidden bg-lilac">
@@ -401,6 +466,7 @@ export function PlayClient({
                     type="button"
                     disabled={saving}
                     onClick={() => choose('A')}
+                    data-voice={`a | birinchi variant | ${episode.choice_a_label}`}
                     className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-[2rem] bg-mint p-6 text-mint-foreground shadow-[0_10px_0_0_oklch(0.68_0.14_160)] transition-all hover:brightness-105 active:translate-y-1 active:shadow-[0_6px_0_0_oklch(0.68_0.14_160)] disabled:opacity-60"
                   >
                     <span className="flex size-12 items-center justify-center rounded-full bg-card/80 font-display text-2xl font-semibold text-mint-foreground">
@@ -412,6 +478,7 @@ export function PlayClient({
                     type="button"
                     disabled={saving}
                     onClick={() => choose('B')}
+                    data-voice={`b | ikkinchi variant | ${episode.choice_b_label}`}
                     className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-[2rem] bg-sun p-6 text-sun-foreground shadow-[0_10px_0_0_oklch(0.76_0.14_85)] transition-all hover:brightness-105 active:translate-y-1 active:shadow-[0_6px_0_0_oklch(0.76_0.14_85)] disabled:opacity-60"
                   >
                     <span className="flex size-12 items-center justify-center rounded-full bg-card/80 font-display text-2xl font-semibold text-sun-foreground">
@@ -504,7 +571,11 @@ export function PlayClient({
                 </p>
 
                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Button className="h-13 rounded-full px-7 text-base font-semibold" onClick={resetToPicker}>
+                  <Button
+                    className="h-13 rounded-full px-7 text-base font-semibold"
+                    onClick={resetToPicker}
+                    data-voice="yana oynash | qaytadan"
+                  >
                     <RotateCcw className="size-5" aria-hidden="true" />
                     Yana o‘ynash
                   </Button>

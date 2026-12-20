@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Fredoka, Nunito } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
+import { FocusVideoProvider } from '@/components/video/focus-video-provider'
 import { VoiceAssistant } from '@/components/voice/voice-assistant'
 import { VoiceProvider } from '@/components/voice/voice-provider'
 import './globals.css'
@@ -47,8 +48,10 @@ export default function RootLayout({
     <html lang="uz" data-scroll-behavior="smooth" className={`${nunito.variable} ${fredoka.variable} bg-background`}>
       <body className="antialiased">
         <VoiceProvider>
-          {children}
-          <VoiceAssistant />
+          <FocusVideoProvider>
+            {children}
+            <VoiceAssistant />
+          </FocusVideoProvider>
         </VoiceProvider>
         <Toaster position="top-center" richColors />
         {process.env.NODE_ENV === 'production' && <Analytics />}
